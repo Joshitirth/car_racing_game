@@ -18,6 +18,12 @@ class RacingGame:
         self.canvas = tk.Canvas(root, width=WIDTH, height=HEIGHT, bg="#10251e",
                                 highlightthickness=0)
         self.canvas.pack()
+        self.start_button = tk.Button(
+            root, text="START RACE", command=self.start_race,
+            font=("Segoe UI", 13, "bold"), bg="#fbd36b", fg="#111a20",
+            activebackground="#ffe49a", relief="flat", padx=24, pady=10,
+            cursor="hand2",
+        )
         self.keys = set()
         self.root.bind("<KeyPress>", self.key_down)
         self.root.bind("<KeyRelease>", self.key_up)
@@ -33,11 +39,17 @@ class RacingGame:
         self.spawn_timer = 0
         self.road_offset = 0
         self.game_over = False
+        self.started = False
+        self.draw()
+
+    def start_race(self):
+        self.reset()
+        self.started = True
         self.draw()
 
     def restart(self, event=None):
         if self.game_over:
-            self.reset()
+            self.start_race()
 
     def key_down(self, event):
         self.keys.add(event.keysym.lower())
@@ -69,14 +81,15 @@ class RacingGame:
             canvas.create_rectangle(x + 9, y - 28, x + 17, y - 24, fill="#ff4259", outline="")
 
     def tick(self):
-        if not self.game_over:
+        if self.started and not self.game_over:
             if "left" in self.keys or "a" in self.keys:
                 self.player_x -= 7
             if "right" in self.keys or "d" in self.keys:
                 self.player_x += 7
             self.player_x = max(ROAD_LEFT + 28, min(ROAD_RIGHT - 28, self.player_x))
             self.distance += 1
-            self.speed = min(13, 6 + self.distance // 700)
+            # Increase smoothly over time, up to 13 (rather than in sudden jumps).
+            self.speed = min(13, 6 + self.distance * 0.0015)
             self.road_offset = (self.road_offset + self.speed) % 80
             self.spawn_timer += 1
             if self.spawn_timer >= max(25, 55 - self.speed * 2):
@@ -119,11 +132,11 @@ class RacingGame:
         c.create_rectangle(0, 0, WIDTH, 78, fill="#111a20", outline="")
         c.create_text(25, 25, text="NEON RUN", anchor="w", fill="#f4f5ed",
                       font=("Segoe UI", 17, "bold"))
-        c.create_text(25, 54, text="ARROW KEYS / A D  •  SPACE TO RESTART",
+        c.create_text(25, 54, text="ARROW KEYS / A D  |  SPACE TO RESTART",
                       anchor="w", fill="#9eafb0", font=("Segoe UI", 8, "bold"))
         c.create_text(WIDTH - 24, 25, text=f"{self.distance // 10:05d} m",
                       anchor="e", fill="#fbd36b", font=("Segoe UI", 17, "bold"))
-        c.create_text(WIDTH - 24, 53, text=f"SPEED  {self.speed * 18:03d} km/h",
+        c.create_text(WIDTH - 24, 53, text=f"SPEED  {int(self.speed * 18):03d} km/h",
                       anchor="e", fill="#9eafb0", font=("Segoe UI", 9, "bold"))
         for x, y, color in self.traffic:
             self.rounded_car(c, x, y, color)
@@ -136,6 +149,20 @@ class RacingGame:
                           fill="#fbd36b", font=("Segoe UI", 15, "bold"))
             c.create_text(WIDTH / 2, 420, text="Press SPACE to race again",
                           fill="#c5d1d2", font=("Segoe UI", 12))
+            self.start_button.config(text="RACE AGAIN")
+            self.start_button.place(x=WIDTH / 2, y=490, anchor="center")
+        elif not self.started:
+            c.create_rectangle(0, 78, WIDTH, HEIGHT, fill="#071015", stipple="gray50", outline="")
+            c.create_text(WIDTH / 2, 300, text="NEON RUN", fill="#ffffff",
+                          font=("Segoe UI", 36, "bold"))
+            c.create_text(WIDTH / 2, 355, text="Dodge traffic. See how far you can go.",
+                          fill="#c5d1d2", font=("Segoe UI", 13))
+            c.create_text(WIDTH / 2, 395, text="Your speed will gradually increase",
+                          fill="#fbd36b", font=("Segoe UI", 12, "bold"))
+            self.start_button.config(text="START RACE")
+            self.start_button.place(x=WIDTH / 2, y=470, anchor="center")
+        else:
+            self.start_button.place_forget()
 
 
 if __name__ == "__main__":
