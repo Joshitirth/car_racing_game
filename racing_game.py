@@ -24,6 +24,20 @@ class RacingGame:
             activebackground="#ffe49a", relief="flat", padx=24, pady=10,
             cursor="hand2",
         )
+        self.left_button = tk.Button(
+            root, text="◀", font=("Segoe UI", 24, "bold"),
+            bg="#182832", fg="#ffffff", activebackground="#2b4654",
+            activeforeground="#ffffff", relief="flat", cursor="hand2",
+        )
+        self.right_button = tk.Button(
+            root, text="▶", font=("Segoe UI", 24, "bold"),
+            bg="#182832", fg="#ffffff", activebackground="#2b4654",
+            activeforeground="#ffffff", relief="flat", cursor="hand2",
+        )
+        self.left_button.bind("<ButtonPress-1>", lambda event: self.keys.add("left"))
+        self.left_button.bind("<ButtonRelease-1>", lambda event: self.keys.discard("left"))
+        self.right_button.bind("<ButtonPress-1>", lambda event: self.keys.add("right"))
+        self.right_button.bind("<ButtonRelease-1>", lambda event: self.keys.discard("right"))
         self.keys = set()
         self.root.bind("<KeyPress>", self.key_down)
         self.root.bind("<KeyRelease>", self.key_up)
@@ -89,7 +103,7 @@ class RacingGame:
             self.player_x = max(ROAD_LEFT + 28, min(ROAD_RIGHT - 28, self.player_x))
             self.distance += 1
             # Increase smoothly over time, up to 13 (rather than in sudden jumps).
-            self.speed = min(13, 6 + self.distance * 0.0015)
+            self.speed = min(13, 6 + self.distance * 0.003)
             self.road_offset = (self.road_offset + self.speed) % 80
             self.spawn_timer += 1
             if self.spawn_timer >= max(25, 55 - self.speed * 2):
@@ -163,6 +177,12 @@ class RacingGame:
             self.start_button.place(x=WIDTH / 2, y=470, anchor="center")
         else:
             self.start_button.place_forget()
+        if self.started and not self.game_over:
+            self.left_button.place(x=145, y=710, anchor="center", width=100, height=70)
+            self.right_button.place(x=415, y=710, anchor="center", width=100, height=70)
+        else:
+            self.left_button.place_forget()
+            self.right_button.place_forget()
 
 
 if __name__ == "__main__":
