@@ -1,5 +1,5 @@
 (() => {
-  const canvas = document.querySelector('#ramat');
+  const canvas = document.querySelector('#game');
   const ctx = canvas.getContext('2d');
   const overlay = document.querySelector('#overlay');
   const startButton = document.querySelector('#start-button');
