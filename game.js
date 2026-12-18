@@ -11,7 +11,7 @@
   const colors = ['#ffab4a', '#bc83ff', '#44d2bd', '#ff6487'];
   const input = { left: false, right: false };
   let width = 560, height = 690, dpr = 1;
-  let state = 'ready', playerX = .43, cars = [], distance = 0, speed = 6;
+  let state = 'ready', playerX = .43, cars = [], distance = 0, speed = 3.5;
   let roadOffset = 0, spawnClock = 0, lastTime = 0, run = 1;
   let best = Number(localStorage.getItem('neon-run-best') || 0);
   let audioContext = null, musicGain = null, musicTimer = null;
@@ -145,7 +145,7 @@
 
   function begin() {
     if (musicEnabled) startMusic();
-    state='playing'; playerX=.43; cars=[]; distance=0; speed=6; roadOffset=0; spawnClock=0;
+    state='playing'; playerX=.43; cars=[]; distance=0; speed=3.5; roadOffset=0; spawnClock=0;
     document.querySelector('#run-number').textContent=String(run).padStart(2,'0');
     overlay.classList.add('hidden');
     document.querySelectorAll('.touch-controls button').forEach(b=>b.disabled=false);
@@ -175,16 +175,16 @@
   function frame(now) {
     const dt=Math.min((now-lastTime)/16.67||1,2.2);lastTime=now;
     if(state==='playing'){
-      distance+=dt; speed=Math.min(13,6+distance*.008); roadOffset=(roadOffset+speed*dt)%70;
+      distance+=dt; speed=Math.min(8.5,3.5+distance*.004); roadOffset=(roadOffset+speed*dt)%70;
       if(input.left)playerX-=.012*dt;if(input.right)playerX+=.012*dt;playerX=Math.max(.075,Math.min(.925,playerX));
-      spawnClock+=dt; if(spawnClock>Math.max(17,43-speed*2.4)){
+      spawnClock+=dt; if(spawnClock>Math.max(34,58-speed*2.4)){
         spawnClock=0;const lane=laneCenters[Math.floor(Math.random()*laneCenters.length)];
         if(cars.every(o=>Math.abs(o.lane-lane)>.04||o.y>height*.3))cars.push({lane,y:-70,color:colors[Math.floor(Math.random()*colors.length)]});
       }
-      const carSpeed=(3.2+speed*.58)*dt;
+      const carSpeed=(2.2+speed*.42)*dt;
       for(const o of cars){o.y+=carSpeed;const dx=Math.abs((o.lane-playerX)*width*.68);if(dx<35*Math.max(.82,width/560)&&Math.abs(o.y-height*.79)<48*Math.max(.82,width/560)){finish();break;}}
       cars=cars.filter(o=>o.y<height+70);
-      distanceValue.textContent=format(distance);speedValue.textContent=String(Math.floor(speed*18)).padStart(3,'0');
+      distanceValue.textContent=format(distance);speedValue.textContent=String(Math.floor(speed*20.5)).padStart(3,'0');
     }
     paint();requestAnimationFrame(frame);
   }

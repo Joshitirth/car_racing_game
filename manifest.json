@@ -1,6 +1,7 @@
 {
   "name": "Neon Run — Street Racing",
   "short_name": "Neon Run",
+  "id": "./",
   "description": "A neon arcade street racing game.",
   "start_url": "./",
   "scope": "./",

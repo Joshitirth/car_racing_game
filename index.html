@@ -20,7 +20,7 @@
     <header class="topbar">
       <a class="brand" href="#" aria-label="Neon Run home"><span class="brand-mark">N</span><span>NEON<span class="brand-light">RUN</span><small>ARCADE RACING</small></span></a>
       <div class="status"><span class="live-dot"></span> STREET CIRCUIT <span class="status-divider">/</span> NIGHT CITY</div>
-      <div class="top-actions"><button class="music-toggle" id="music-toggle" aria-pressed="true"><span class="music-bars"><i></i><i></i><i></i><i></i></span><span id="music-label">MUSIC ON</span></button><div class="top-tag">✦ &nbsp; ENDLESS MODE</div></div>
+      <div class="top-actions"><button class="install-button" id="install-button" type="button" hidden>INSTALL APP</button><button class="music-toggle" id="music-toggle" aria-pressed="true"><span class="music-bars"><i></i><i></i><i></i><i></i></span><span id="music-label">MUSIC ON</span></button><div class="top-tag">✦ &nbsp; ENDLESS MODE</div></div>
     </header>
 
     <section class="layout">
@@ -39,7 +39,7 @@
           <div class="overlay" id="overlay">
             <div class="overlay-card"><div class="overlay-icon" id="overlay-icon">✦</div><p class="overlay-kicker" id="overlay-kicker">READY, RACER?</p><h2 id="overlay-title">The night<br>is <em>young.</em></h2><p class="overlay-copy" id="overlay-copy">Dodge the traffic. Chase the lights.<br>Your speed builds as the city rushes by.</p><button id="start-button" class="start-button"><span id="button-label">START YOUR RUN</span><b>↗</b></button><span class="overlay-foot">NO BRAKES. NO LIMITS.</span></div>
           </div>
-          <div class="hud"><div class="hud-item"><span>DISTANCE</span><strong id="distance">00000 <i>M</i></strong></div><div class="hud-center"><span class="speed-ring"><b id="speed">108</b><small>KM/H</small></span></div><div class="hud-item hud-right"><span>BEST</span><strong id="hud-best">00000 <i>M</i></strong></div></div>
+          <div class="hud"><div class="hud-item"><span>DISTANCE</span><strong id="distance">00000 <i>M</i></strong></div><div class="hud-center"><span class="speed-ring"><b id="speed">72</b><small>KM/H</small></span></div><div class="hud-item hud-right"><span>BEST</span><strong id="hud-best">00000 <i>M</i></strong></div></div>
         </div>
         <div class="cabinet-bottom"><span><i class="sound-dot"></i> ENGINE ONLINE</span><span>BUILT FOR THE BOLD <b>✦</b></span></div>
       </section>
@@ -53,9 +53,34 @@
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        navigator.serviceWorker.register("./sw.js").then(() => navigator.serviceWorker.ready).catch(() => {});
       });
     }
+
+    const installButton = document.querySelector("#install-button");
+    let installPrompt = null;
+    const installed = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+
+    if (installed) installButton.hidden = true;
   </script>
   <script src="game.js"></script>
 </body>
